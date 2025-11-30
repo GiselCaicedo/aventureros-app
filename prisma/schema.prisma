@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Genero {
+  id_genero   Int         @id @default(autoincrement())
+  genero      String      @db.VarChar(20)
+  clientes    Cliente[]
+  conductores Conductor[]
+
+  @@map("genero")
+}
+
+model Cliente {
+  id_cliente Int        @id @default(autoincrement())
+  nombre     String     @db.VarChar(50)
+  apellido   String     @db.VarChar(50)
+  direccion  String?
+  telefono   String?    @db.VarChar(20)
+  id_genero  Int?
+  genero     Genero?    @relation(fields: [id_genero], references: [id_genero], onDelete: NoAction, onUpdate: NoAction)
+  servicios  Servicio[]
+
+  @@map("cliente")
+}
+
+model Conductor {
+  id_conductor Int        @id @default(autoincrement())
+  nombre       String     @db.VarChar(50)
+  apellido     String     @db.VarChar(50)
+  direccion    String?
+  telefono     String?    @db.VarChar(20)
+  id_genero    Int?
+  genero       Genero?    @relation(fields: [id_genero], references: [id_genero], onDelete: NoAction, onUpdate: NoAction)
+  servicios    Servicio[]
+
+  @@map("conductor")
+}
+
+model Marca {
+  id_marca  Int        @id @default(autoincrement())
+  marca     String     @db.VarChar(50)
+  vehiculos Vehiculo[]
+
+  @@map("marca")
+}
+
+model TipoServicio {
+  id_tipo_servicio Int        @id @default(autoincrement())
+  tipo_servicio    String     @db.VarChar(30)
+  servicios        Servicio[]
+  vehiculos        Vehiculo[]
+
+  @@map("tipo_servicio")
+}
+
+model Vehiculo {
+  placa            String        @id @db.VarChar(20)
+  modelo           String?       @db.VarChar(30)
+  id_marca         Int?
+  id_tipo_servicio Int?
+  servicio         Servicio[]
+  marca            Marca?        @relation(fields: [id_marca], references: [id_marca], onDelete: NoAction, onUpdate: NoAction)
+  tipo_servicio    TipoServicio? @relation(fields: [id_tipo_servicio], references: [id_tipo_servicio], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("vehiculo")
+}
+
+model CategoriaServicio {
+  id_categoria     Int        @id @default(autoincrement())
+  nombre_categoria String     @db.VarChar(30)
+  tarifa_adicional Decimal    @db.Decimal(10, 2)
+  servicios        Servicio[]
+
+  @@map("categoria_servicio")
+}
+
+model MedioPago {
+  id_medio_pago Int        @id @default(autoincrement())
+  medio_pago    String     @db.VarChar(30)
+  servicios     Servicio[]
+
+  @@map("medio_pago")
+}
+
+model Servicio {
+  id_servicio       Int                @id @default(autoincrement())
+  direccion_origen  String
+  direccion_destino String
+  fecha_hora        DateTime           @db.Timestamp(6)
+  valor_base        Decimal            @db.Decimal(10, 2)
+  tarifa_adicional  Decimal            @db.Decimal(10, 2)
+  valor_total       Decimal            @db.Decimal(10, 2)
+  id_cliente        Int?
+  id_conductor      Int?
+  placa             String?            @db.VarChar(20)
+  id_categoria      Int?
+  id_tipo_servicio  Int?
+  id_medio_pago     Int?
+  categoria         CategoriaServicio? @relation(fields: [id_categoria], references: [id_categoria], onDelete: NoAction, onUpdate: NoAction)
+  cliente           Cliente?           @relation(fields: [id_cliente], references: [id_cliente], onDelete: NoAction, onUpdate: NoAction)
+  conductor         Conductor?         @relation(fields: [id_conductor], references: [id_conductor], onDelete: NoAction, onUpdate: NoAction)
+  medio_pago        MedioPago?         @relation(fields: [id_medio_pago], references: [id_medio_pago], onDelete: NoAction, onUpdate: NoAction)
+  tipo_servicio     TipoServicio?      @relation(fields: [id_tipo_servicio], references: [id_tipo_servicio], onDelete: NoAction, onUpdate: NoAction)
+  vehiculo          Vehiculo?          @relation(fields: [placa], references: [placa], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("servicio")
+}
